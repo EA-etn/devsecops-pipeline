@@ -105,7 +105,11 @@ function anchor(stage, el, other) {
   const s = stage.getBoundingClientRect(), r = el.getBoundingClientRect(), o = other.getBoundingClientRect();
   const cx = r.left - s.left + r.width / 2, cy = r.top - s.top + r.height / 2;
   const dx = (o.left + o.width / 2) - (r.left + r.width / 2), dy = (o.top + o.height / 2) - (r.top + r.height / 2);
-  if (Math.abs(dx) > Math.abs(dy) * 0.6 && Math.abs(dx) > r.width / 2) return { x: cx + Math.sign(dx) * r.width / 2, y: cy, h: true };
+  // Si un bloque está encima del otro (se solapan en horizontal), la línea sale por arriba/abajo;
+  // si están lado a lado, por los costados. Si no, decide la dirección dominante.
+  const xo = r.left < o.right && o.left < r.right, yo = r.top < o.bottom && o.top < r.bottom;
+  const side = yo && !xo ? true : xo && !yo ? false : Math.abs(dx) > Math.abs(dy) * 0.6 && Math.abs(dx) > r.width / 2;
+  if (side) return { x: cx + Math.sign(dx) * r.width / 2, y: cy, h: true };
   return { x: cx, y: cy + Math.sign(dy) * r.height / 2, h: false };
 }
 // Recorrido ortogonal con esquinas redondeadas (como los diagramas del repo)
