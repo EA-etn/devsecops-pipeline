@@ -1,13 +1,16 @@
 """API mínima para practicar Docker, CI/CD, Kubernetes y GitOps."""
 
+import html
 import os
 import platform
 import random
 import socket
 from datetime import UTC, datetime
+from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from prometheus_fastapi_instrumentator import Instrumentator
 
 APP_VERSION = os.getenv("APP_VERSION", "dev")
@@ -43,9 +46,59 @@ Instrumentator(excluded_handlers=["/health", "/metrics"]).instrument(app).expose
 )
 
 
-@app.get("/")
-def root() -> dict:
-    return {"message": "Hola desde demo-api", "version": APP_VERSION}
+# --- Página demolab: un recorrido interactivo por el proyecto para quien entra con un navegador.
+# La misma dirección "/" sigue devolviendo JSON a los programas (curl, el tráfico sintético, los
+# tests): se decide por la cabecera Accept. Todo se sirve desde la imagen, sin servicios externos.
+STATIC_DIR = Path(__file__).parent / "static"
+PAGE_TEMPLATE = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+
+# Lo que ve el visitante: solo el nombre del nodo y si está en casa o en la nube. Nada de IPs.
+HOME_ARCHS = {"aarch64", "arm64"}
+
+# La página no carga nada de fuera: CSP estricta. 'unsafe-inline' solo en estilos, por los
+# atributos style="--c:…" que dan color a cada bloque.
+PAGE_HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+        "img-src 'self'; font-src 'self'; connect-src 'self'; "
+        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    ),
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Vary": "Accept",
+}
+
+
+def wants_html(request: Request) -> bool:
+    """True si quien pregunta es un navegador (pide text/html antes que JSON)."""
+    accept = request.headers.get("accept", "")
+    return "text/html" in accept and "application/json" not in accept.split(",")[0]
+
+
+def render_page() -> str:
+    arch = platform.machine()
+    place = "home" if arch in HOME_ARCHS else "cloud"
+    values = {
+        "{{VERSION}}": APP_VERSION,
+        "{{NODE}}": os.getenv("NODE_NAME", "unknown"),
+        "{{PLACE}}": place,
+        "{{PLACE_ICON}}": "raspberrypi.svg" if place == "home" else "cloud.svg",
+    }
+    page = PAGE_TEMPLATE
+    for key, value in values.items():
+        page = page.replace(key, html.escape(value, quote=True))
+    return page
+
+
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/", response_model=None)
+def root(request: Request) -> dict | HTMLResponse:
+    if wants_html(request):
+        return HTMLResponse(render_page(), headers=PAGE_HEADERS)
+    body = {"message": "Hola desde demo-api", "version": APP_VERSION}
+    return JSONResponse(body, headers={"Vary": "Accept"})
 
 
 @app.get("/health")

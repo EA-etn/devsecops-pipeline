@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>demolab · antoniocloud</title>
+<meta name="description" content="A web system on hybrid Kubernetes: a Raspberry Pi at home and a server in the cloud, deployed with GitOps. An interactive tour of how it works.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://demolab.antoniocloud.dev/">
+<meta property="og:title" content="Deploying a web system on hybrid Kubernetes">
+<meta property="og:description" content="A Raspberry Pi at home + a server in the cloud, deployed with GitOps. An interactive tour of how it works.">
+<meta property="og:image" content="https://demolab.antoniocloud.dev/static/og.png">
+<meta property="og:image:width" content="1280"><meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/static/demolab.css">
+</head>
+<body data-node="{{NODE}}" data-place="{{PLACE}}">
+<div class="wrap" id="app">
+  <div class="top">
+    <span class="brand">antonio<b>cloud</b></span>
+    <span class="tag">DEMOLAB</span>
+    <span class="live"><span class="dot"></span><span data-t="live">Live</span> · <span class="mono">{{VERSION}}</span></span>
+    <a class="by" href="https://www.linkedin.com/in/eaviscarra" target="_blank" rel="noopener"><svg    xmlns="http://www.w3.org/2000/svg"      viewBox="0 0 24 24"  fill="none"  stroke="#5aa9ff"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />  <rect width="4" height="12" x="2" y="9" />  <circle cx="4" cy="4" r="2" /></svg><span data-t="by">Built by <b>Antonio</b> · DevOps</span></a>
+    <div class="tools">
+      <div class="seg"><button type="button" id="pause" aria-pressed="false" data-t="pause">Pause</button></div>
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="es" aria-pressed="false">ES</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero">
+    <h1 data-t="h1">Deploying a web system on <span>hybrid Kubernetes</span></h1>
+    <div>
+      <p class="lead" data-t="lead">One app, two machines: a Raspberry Pi at home and a server in the cloud. Everything is automated, from a git push to this page.</p>
+      <div class="served"><span class="ico" id="srv-ico"><img src="/static/logos/{{PLACE_ICON}}" alt=""></span><span data-t="served">This page was served by <b>{node}</b> · {place}</span></div>
+    </div>
+  </div>
+
+  <div class="belt-h" data-t="stackT">Built with</div>
+  <div class="belt" aria-label="Built with"><div class="belt-track" id="belt">
+    <div class="tile"><div class="logo"><img src="/static/logos/kubernetes.svg" alt=""></div><div class="nm">Kubernetes</div><div class="rl" data-t="rk8s">k3s cluster</div></div><div class="tile"><div class="logo"><img src="/static/logos/argocd.svg" alt="" style="transform:scale(1.3)"></div><div class="nm">Argo CD</div><div class="rl" data-t="rargo">GitOps</div></div><div class="tile"><div class="logo"><img src="/static/logos/helm.svg" alt=""></div><div class="nm">Helm</div><div class="rl" data-t="rhelm">Packaging</div></div><div class="tile"><div class="logo"><img src="/static/logos/docker.svg" alt="" style="transform:scale(1.15)"></div><div class="nm">Docker</div><div class="rl" data-t="rdocker">Containers</div></div>
+    <div class="tile"><div class="logo"><img src="/static/logos/githubactions.svg" alt="" style="transform:scale(1.1)"></div><div class="nm">GitHub Actions</div><div class="rl" data-t="rgha">CI/CD</div></div><div class="tile"><div class="logo"><img src="/static/logos/trivy.png" alt=""></div><div class="nm">Trivy</div><div class="rl" data-t="rtrivy">Security scans</div></div><div class="tile"><div class="logo"><img src="/static/logos/prometheus.svg" alt=""></div><div class="nm">Prometheus</div><div class="rl" data-t="rprom">Metrics &amp; alerts</div></div><div class="tile"><div class="logo"><img src="/static/logos/grafana.svg" alt=""></div><div class="nm">Grafana</div><div class="rl" data-t="rgraf">Dashboards</div></div>
+    <div class="tile"><div class="logo"><img src="/static/logos/ansible.svg" alt=""></div><div class="nm">Ansible</div><div class="rl" data-t="ransible">Automation</div></div><div class="tile"><div class="logo"><img src="/static/logos/wireguard.svg" alt=""></div><div class="nm">WireGuard</div><div class="rl" data-t="rwg">Private VPN</div></div><div class="tile"><div class="logo"><img src="/static/logos/cloudflare.svg" alt=""></div><div class="nm">Cloudflare</div><div class="rl" data-t="rcf">Edge &amp; HTTPS</div></div><div class="tile"><div class="logo"><img src="/static/logos/raspberrypi.svg" alt=""></div><div class="nm">Raspberry Pi</div><div class="rl" data-t="rpi">Home node</div></div>
+  </div></div>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-scene="0"><span class="n">1</span><span data-t="tab1">A visit</span></button>
+    <button role="tab" aria-selected="false" data-scene="1"><span class="n">2</span><span data-t="tab2">Shipping a change</span></button>
+    <button role="tab" aria-selected="false" data-scene="2"><span class="n">3</span><span data-t="tab3">When a machine fails</span></button>
+    <button role="tab" aria-selected="false" data-scene="3"><span class="n">4</span><span data-t="tab4">Public vs private</span></button>
+  </div>
+
+  <!-- 1 · Una visita -->
+  <section class="scene on" role="tabpanel" data-i="0">
+    <p class="intro" data-t="s1">Every visit travels through Cloudflare to the cluster, and one of the two copies of the app answers: sometimes the one in the cloud, sometimes the one at home.</p>
+    <div class="stage" id="st0"><svg class="wires"></svg>
+      <div class="flow-row">
+        <button class="node" data-info="you" id="n-you" style="--c:var(--ext)"><div class="hd"><span class="ico plain"><svg viewBox="0 0 24 24" fill="none" stroke="#4dd8ff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg></span><span class="t" data-t="you">Visitor</span></div><div class="s" data-t="youS">A browser anywhere</div></button>
+        <button class="node" data-info="cf" id="n-cf" style="--c:#ff9a2e"><div class="hd"><span class="ico"><img src="/static/logos/cloudflare.svg" alt=""></span><span class="t">Cloudflare</span></div><div class="s" data-t="cfS">HTTPS · hides the server</div></button>
+        <button class="node" data-info="traefik" id="n-tr" style="--c:#33e0ff"><div class="hd"><span class="ico"><img src="/static/logos/traefikproxy.svg" alt=""></span><span class="t">Traefik</span></div><div class="s" data-t="trS">Front door of the cluster</div></button>
+        <div class="cluster"><span class="cl"><img src="/static/logos/kubernetes.svg" alt=""><span data-t="k8s">Kubernetes cluster · k3s</span></span><div class="col">
+          <button class="node" data-info="cloud" id="n-cloud" style="--c:var(--app)"><div class="hd"><span class="ico"><img src="/static/logos/cloud.svg" alt=""></span><span class="t">vps-lab</span></div><div class="s" data-t="cloudS">Cloud · Ashburn (US) · amd64</div></button>
+          <button class="node" data-info="home" id="n-home" style="--c:var(--infra)"><div class="hd"><span class="ico"><img src="/static/logos/raspberrypi.svg" alt=""></span><span class="t">devops-lab</span></div><div class="s" data-t="homeS">Home · Raspberry Pi · arm64</div></button>
+        </div></div>
+      </div>
+    </div>
+    <div class="caption" id="cap0" aria-live="polite"></div>
+    <div class="info" id="info0"></div>
+  </section>
+
+  <!-- 2 · Un cambio -->
+  <section class="scene" role="tabpanel" data-i="1">
+    <p class="intro" data-t="s2">Nobody deploys by hand. A change goes from a git push to production on its own, and every step can stop it.</p>
+    <div class="stage" id="st1"><svg class="wires"></svg>
+      <div class="steps">
+        <button class="node step" data-info="push" id="p0"><div class="hd"><span class="ico plain"><svg viewBox="0 0 24 24" role="img" aria-label="Git"><path fill="#F03C2E" d="M13.09 23.549a1.54 1.54 0 0 1-2.18 0L.451 13.089a1.54 1.54 0 0 1 0-2.179l7.191-7.19 2.733 2.733a1.85 1.85 0 0 0 .964 2.326v6.66a1.849 1.849 0 1 0 1.54 0V8.957l2.508 2.508a1.85 1.85 0 1 0 1.09-1.09l-2.634-2.634a1.85 1.85 0 0 0-2.378-2.377L8.73 2.63 10.91.451a1.54 1.54 0 0 1 2.179 0l10.459 10.46a1.54 1.54 0 0 1 0 2.179z"/></svg></span><span class="t">git push</span></div><div class="s" data-t="pushS">A code change</div></button>
+        <button class="node step" data-info="tests" id="p1"><div class="hd"><span class="ico"><img src="/static/logos/githubactions.svg" alt="" style="transform:scale(1.1)"></span><span class="t" data-t="tests">Tests</span></div><div class="s">GitHub Actions</div></button>
+        <button class="node step" data-info="scan" id="p2"><div class="hd"><span class="ico"><img src="/static/logos/trivy.png" alt=""></span><span class="t" data-t="scan">Scan</span></div><div class="s" data-t="scanS">Known vulnerabilities</div></button>
+        <button class="node step" data-info="sign" id="p3"><div class="hd"><span class="ico plain"><svg viewBox="0 0 24 24" fill="none" stroke="#c77dff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span class="t" data-t="sign">Sign</span></div><div class="s" data-t="signS">cosign signature</div></button>
+        <button class="node step" data-info="registry" id="p4"><div class="hd"><span class="ico"><img src="/static/logos/docker.svg" alt="" style="transform:scale(1.15)"></span><span class="t" data-t="reg">Registry</span></div><div class="s">amd64 + arm64</div></button>
+        <button class="node step" data-info="argo" id="p5"><div class="hd"><span class="ico"><img src="/static/logos/argocd.svg" alt="" style="transform:scale(1.3)"></span><span class="t">Argo CD</span></div><div class="s" data-t="argoS">Git → cluster</div></button>
+        <button class="node step" data-info="rollout" id="p6"><div class="hd"><span class="ico"><img src="/static/logos/kubernetes.svg" alt=""></span><span class="t">k3s</span></div><div class="s" data-t="rollS">Pods, one by one</div></button>
+      </div>
+      <div class="pods" id="pods"><span class="pod" style="--c:var(--app)">vps-lab · v1</span><span class="pod" style="--c:var(--infra)">devops-lab · v1</span></div>
+    </div>
+    <div class="caption" id="cap1" aria-live="polite"></div>
+    <div class="info" id="info1"></div>
+  </section>
+
+  <!-- 3 · Si falla -->
+  <section class="scene" role="tabpanel" data-i="2">
+    <p class="intro" data-t="s3">There is one copy of the app on each machine. Watch what happens when one of them goes down (a simulation).</p>
+    <div class="stage" id="st2"><svg class="wires"></svg>
+      <div class="flow-row" style="grid-template-columns:1fr 1.3fr 1fr">
+        <button class="node" data-info="traefik" id="f-in" style="--c:#33e0ff"><div class="hd"><span class="ico"><img src="/static/logos/traefikproxy.svg" alt=""></span><span class="t">Traefik</span></div><div class="s" data-t="inS">Incoming visits</div></button>
+        <div class="cluster"><span class="cl"><img src="/static/logos/kubernetes.svg" alt=""><span data-t="k8s">Kubernetes cluster · k3s</span></span><div class="col">
+          <button class="node" data-info="cloud" id="f-cloud" style="--c:var(--app)"><div class="hd"><span class="ico"><img src="/static/logos/cloud.svg" alt=""></span><span class="t">vps-lab</span></div><div class="s">demo-api</div></button>
+          <button class="node" data-info="home" id="f-home" style="--c:var(--infra)"><div class="hd"><span class="ico"><img src="/static/logos/raspberrypi.svg" alt=""></span><span class="t">devops-lab</span></div><div class="s">demo-api</div></button>
+        </div></div>
+        <div class="col">
+        <button class="node" data-info="prom" id="f-prom" style="--c:#ff5e3a"><div class="hd"><span class="ico"><img src="/static/logos/prometheus.svg" alt=""></span><span class="t">Prometheus</span></div><div class="s" data-t="promS">Watches everything</div></button>
+        <div class="toast" id="toast"><div class="hd"><svg viewBox="0 0 24 24" role="img" aria-label="Telegram"><path fill="#26A5E4" d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg><span>Telegram</span></div><div data-t="toast">🔴 CRITICAL · TargetDown: a machine stopped answering. Runbook attached.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="caption" id="cap2" aria-live="polite"></div>
+    <div class="info" id="info2"></div>
+  </section>
+
+  <!-- 4 · Público y privado -->
+  <section class="scene" role="tabpanel" data-i="3">
+    <p class="intro" data-t="s4">Only this demo is public. Everything used to run and watch the cluster is reachable only through a private VPN.</p>
+    <div class="stage" id="st3"><svg class="wires"></svg>
+      <div class="zones">
+        <div class="zone" style="--c:#ff9a2e"><span class="zl" data-t="pub">PUBLIC · INTERNET</span>
+          <div class="col">
+            <button class="node" data-info="you" id="z-net" style="--c:var(--ext)"><div class="hd"><span class="ico plain"><svg viewBox="0 0 24 24" fill="none" stroke="#4dd8ff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg></span><span class="t" data-t="anyone">Anyone</span></div><div class="s" data-t="anyoneS">On the internet</div></button>
+            <button class="node" data-info="cf" id="z-cf" style="--c:#ff9a2e"><div class="hd"><span class="ico"><img src="/static/logos/cloudflare.svg" alt=""></span><span class="t">Cloudflare</span></div><div class="s" data-t="cfOnly">The only way in</div></button>
+            <button class="node" data-info="demo" id="z-demo" style="--c:var(--app)"><div class="hd"><span class="ico"><img src="/static/logos/cloud.svg" alt=""></span></span><span class="t">demolab</span></div><div class="s" data-t="demoS">This page</div></button>
+          </div>
+        </div>
+        <div class="zone" style="--c:var(--ok)"><span class="zl" data-t="priv">PRIVATE · VPN ONLY</span>
+          <div class="grid2">
+            <button class="node" data-info="grafana" id="z-graf" style="--c:#ff8c1a"><div class="hd"><span class="ico"><img src="/static/logos/grafana.svg" alt=""></span><span class="t">Grafana</span></div><div class="s" data-t="grafS">Dashboards</div></button>
+            <button class="node" data-info="prom" id="z-prom" style="--c:#ff5e3a"><div class="hd"><span class="ico"><img src="/static/logos/prometheus.svg" alt=""></span><span class="t">Prometheus</span></div><div class="s" data-t="promS2">Metrics &amp; alerts</div></button>
+            <button class="node" data-info="argo" id="z-argo" style="--c:#ff8a5c"><div class="hd"><span class="ico"><img src="/static/logos/argocd.svg" alt="" style="transform:scale(1.3)"></span><span class="t">Argo CD</span></div><div class="s" data-t="argoS2">Deployments</div></button>
+            <button class="node" data-info="vpn" id="z-vpn" style="--c:#ff4d6d"><div class="hd"><span class="ico"><img src="/static/logos/wireguard.svg" alt=""></span><span class="t">WireGuard</span></div><div class="s" data-t="vpnS">Laptop &amp; phone</div></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="caption" id="cap3" aria-live="polite"></div>
+    <div class="info" id="info3"></div>
+  </section>
+
+  <footer>
+    <span>antoniocloud · homelab-k3s</span>
+    <a href="https://github.com/EA-etn/homelab-k3s"><svg viewBox="0 0 24 24" role="img" aria-label="GitHub"><path fill="#e8eefc" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span data-t="fPlat">The platform</span></a>
+    <a href="https://github.com/EA-etn/devsecops-pipeline"><svg viewBox="0 0 24 24" role="img" aria-label="GitHub"><path fill="#e8eefc" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span data-t="fApp">The app &amp; its pipeline</span></a>
+    <a href="https://www.linkedin.com/in/eaviscarra" target="_blank" rel="noopener"><svg class="li"    xmlns="http://www.w3.org/2000/svg"      viewBox="0 0 24 24"  fill="none"  stroke="#5aa9ff"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />  <rect width="4" height="12" x="2" y="9" />  <circle cx="4" cy="4" r="2" /></svg><span>LinkedIn</span></a>
+  </footer>
+</div>
+
+<script src="/static/demolab.js"></script>
+</body>
+</html>
