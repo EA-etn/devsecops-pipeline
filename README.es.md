@@ -76,6 +76,7 @@ make help      # todos los comandos
 
 | Endpoint | Descripción |
 |---|---|
+| `/` | JSON para los programas (`curl`); para un navegador, **demolab**: un recorrido interactivo por el proyecto, en vivo en [demolab.antoniocloud.dev](https://demolab.antoniocloud.dev) (`app/static/`, sin recursos externos, CSP estricta) |
 | `/health` | Health check (Docker `HEALTHCHECK` y probes de Kubernetes) |
 | `/info` | Nombre del pod, nodo, arquitectura de CPU, versión y hora UTC |
 | `/metrics` | Métricas Prometheus (peticiones, latencias, códigos) |
