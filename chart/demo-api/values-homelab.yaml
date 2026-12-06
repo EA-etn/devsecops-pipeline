@@ -3,7 +3,7 @@
 # El pipeline de CI actualiza image.tag automáticamente tras cada merge a main.
 
 image:
-  tag: sha-820c1f0
+  tag: sha-7b8df3e
 
 replicaCount: 2
 
